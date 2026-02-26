@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AI Executive Secretary{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title">Task Dashboard</h1>
+      <p class="dash-subtitle">Welcome, {{ user.display_name }}</p>
+    </div>
+    <button id="fetchBtn" class="btn btn-primary" onclick="fetchEmails()">
+      <span id="fetchBtnText">📥 Fetch New Emails</span>
+    </button>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    {% set pending   = tasks | selectattr('status','eq','Pending')   | list %}
+    {% set scheduled = tasks | selectattr('status','eq','Scheduled') | list %}
+    {% set completed = tasks | selectattr('status','eq','Completed') | list %}
+    {% set rejected  = tasks | selectattr('status','eq','Rejected')  | list %}
+    <div class="stat-card stat-pending">
+      <span class="stat-num">{{ pending | length }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat-card stat-scheduled">
+      <span class="stat-num">{{ scheduled | length }}</span>
+      <span class="stat-label">Scheduled</span>
+    </div>
+    <div class="stat-card stat-completed">
+      <span class="stat-num">{{ completed | length }}</span>
+      <span class="stat-label">Completed</span>
+    </div>
+    <div class="stat-card stat-rejected">
+      <span class="stat-num">{{ rejected | length }}</span>
+      <span class="stat-label">Rejected</span>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Task Table -->
+  {% if tasks %}
+  <div class="table-container">
+    <table class="task-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Subject</th>
+          <th>AI Summary</th>
+          <th>Action Item</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Scheduled</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for task in tasks %}
+        <tr id="task-row-{{ task.id }}" class="task-row status-{{ task.status | lower }}">
+          <td class="td-id">#{{ task.id }}</td>
+          <td class="td-subject">
+            <div class="sender-name">{{ task.sender_name or 'Unknown' }}</div>
+            <div class="email-subject">{{ task.email_subject[:60] }}{% if task.email_subject | length > 60 %}…{% endif %}</div>
+          </td>
+          <td class="td-summary">{{ task.summary[:100] }}{% if task.summary and task.summary | length > 100 %}…{% endif %}</td>
+          <td class="td-action">{{ task.action_item[:80] }}{% if task.action_item and task.action_item | length > 80 %}…{% endif %}</td>
+          <td>
+            <span class="badge priority-{{ task.priority | lower }}">{{ task.priority }}</span>
+          </td>
+          <td>
+            <span class="badge status-badge status-{{ task.status | lower }}">{{ task.status }}</span>
+            {% if task.calendar_event and task.calendar_event.rescheduled %}
+              <span class="badge badge-warning" title="Rescheduled due to conflict">⚠ Rescheduled</span>
+            {% endif %}
+          </td>
+          <td class="td-sched">
+            {% if task.scheduled_start %}
+              {{ task.scheduled_start.strftime('%b %d, %H:%M') }}
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td class="td-actions">
+            {% if task.status == 'Pending' %}
+              <button class="btn btn-sm btn-approve"
+                      onclick="openApproveModal('{{ task.id }}')">
+                Approve
+              </button>
+              <button class="btn btn-sm btn-reject"
+                      onclick="rejectTask('{{ task.id }}')">
+                Reject
+              </button>
+            {% elif task.status == 'Scheduled' %}
+              <button class="btn btn-sm btn-complete"
+                      onclick="completeTask('{{ task.id }}')">
+                ✓ Complete
+              </button>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📭</div>
+    <h3>No tasks yet</h3>
+    <p>Click "Fetch New Emails" to let the AI analyse your inbox.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Approve Modal -->
+<div id="approveModal" class="modal-overlay hidden">
+  <div class="modal">
+    <h3>Schedule Task</h3>
+    <input type="hidden" id="modalTaskId" />
+
+    <label class="form-label">Preferred Start Time</label>
+    <input type="datetime-local" id="startTime" class="form-input" />
+
+    <label class="form-label">Duration (minutes)</label>
+    <select id="duration" class="form-input">
+      <option value="15">15 min</option>
+      <option value="30" selected>30 min</option>
+      <option value="60">1 hour</option>
+      <option value="90">1.5 hours</option>
+      <option value="120">2 hours</option>
+    </select>
+
+    <p class="modal-note">
+      ⚠ If the slot is busy, the AI will automatically reschedule to the next free working-hours slot.
+    </p>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="approveTask()">Schedule</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

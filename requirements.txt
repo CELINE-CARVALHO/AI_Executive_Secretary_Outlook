@@ -1,0 +1,16 @@
+# ─── Web Framework ────────────────────────────────────────────────────────────
+Flask==3.0.3
+Werkzeug==3.0.3
+
+# ─── Session Management ────────────────────────────────────────────────────────
+Flask-Session==0.8.0
+
+# ─── Database ─────────────────────────────────────────────────────────────────
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.31
+
+# ─── HTTP Requests (Microsoft Graph API + Groq) ───────────────────────────────
+requests==2.32.3
+
+# ─── Environment Variables ────────────────────────────────────────────────────
+python-dotenv==1.0.1

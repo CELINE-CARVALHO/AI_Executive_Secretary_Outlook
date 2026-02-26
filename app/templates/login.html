@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Login — AI Executive Secretary{% endblock %}
+
+{% block content %}
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-icon">🤖</div>
+    <h1 class="login-title">AI Executive Secretary</h1>
+    <p class="login-subtitle">
+      Your intelligent assistant for email management,<br>
+      task extraction, and calendar scheduling.
+    </p>
+
+    <div class="login-features">
+      <div class="feature-item">
+        <span class="feature-icon">📧</span>
+        <span>Reads & summarises your emails using AI</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">✅</span>
+        <span>Extracts action items and priorities</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">📅</span>
+        <span>Auto-schedules tasks on your calendar</span>
+      </div>
+      <div class="feature-item">
+        <span class="feature-icon">🔔</span>
+        <span>Notifies senders on task completion</span>
+      </div>
+    </div>
+
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg btn-microsoft">
+      <svg width="20" height="20" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+        <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+        <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+        <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+      </svg>
+      Sign in with Microsoft
+    </a>
+
+    <p class="login-footer">
+      Secured via Microsoft OAuth 2.0 · Powered by Groq AI
+    </p>
+  </div>
+</div>
+{% endblock %}
